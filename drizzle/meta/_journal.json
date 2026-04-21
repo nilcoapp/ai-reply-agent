@@ -15,6 +15,13 @@
       "when": 1776801043410,
       "tag": "0001_busy_puff_adder",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1776802466761,
+      "tag": "0002_warm_blockbuster",
+      "breakpoints": true
     }
   ]
 }

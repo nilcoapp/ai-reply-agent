@@ -91,3 +91,40 @@ export const messages = mysqlTable("messages", {
 
 export type Message = typeof messages.$inferSelect;
 export type InsertMessage = typeof messages.$inferInsert;
+
+/**
+ * Facebook pages table - stores Facebook pages connected to agents
+ */
+export const facebookPages = mysqlTable("facebook_pages", {
+  id: int("id").autoincrement().primaryKey(),
+  agentId: int("agentId").notNull().references(() => agents.id, { onDelete: "cascade" }),
+  pageId: varchar("pageId", { length: 255 }).notNull().unique(),
+  pageName: varchar("pageName", { length: 255 }).notNull(),
+  accessToken: text("accessToken").notNull(), // Encrypted
+  isActive: int("isActive").default(1).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type FacebookPage = typeof facebookPages.$inferSelect;
+export type InsertFacebookPage = typeof facebookPages.$inferInsert;
+
+/**
+ * Facebook interactions table - stores comments and messages from Facebook
+ */
+export const facebookInteractions = mysqlTable("facebook_interactions", {
+  id: int("id").autoincrement().primaryKey(),
+  pageId: varchar("pageId", { length: 255 }).notNull(),
+  conversationId: int("conversationId").references(() => conversations.id, { onDelete: "cascade" }),
+  facebookId: varchar("facebookId", { length: 255 }).notNull().unique(), // Comment or message ID from Facebook
+  type: mysqlEnum("type", ["comment", "message"]).notNull(),
+  senderName: varchar("senderName", { length: 255 }).notNull(),
+  senderFacebookId: varchar("senderFacebookId", { length: 255 }).notNull(),
+  content: text("content").notNull(),
+  parentId: varchar("parentId", { length: 255 }), // For threaded comments
+  isReplied: int("isReplied").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type FacebookInteraction = typeof facebookInteractions.$inferSelect;
+export type InsertFacebookInteraction = typeof facebookInteractions.$inferInsert;

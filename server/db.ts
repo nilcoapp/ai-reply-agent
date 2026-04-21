@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, InsertAgent, InsertKnowledgeItem, InsertConversation, InsertMessage, agents, knowledgeBase, conversations, messages } from "../drizzle/schema";
+import { InsertUser, users, InsertAgent, InsertKnowledgeItem, InsertConversation, InsertMessage, agents, knowledgeBase, conversations, messages, facebookPages, facebookInteractions, InsertFacebookPage, InsertFacebookInteraction } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -195,4 +195,50 @@ export async function getConversationMessages(conversationId: number) {
   return db.select().from(messages).where(eq(messages.conversationId, conversationId));
 }
 
+// Facebook Pages queries
+export async function createFacebookPage(data: InsertFacebookPage) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(facebookPages).values(data);
+  return result;
+}
+
+export async function getFacebookPagesByAgent(agentId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return await db.select().from(facebookPages).where(eq(facebookPages.agentId, agentId));
+}
+
+export async function getFacebookPageByPageId(pageId: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.select().from(facebookPages).where(eq(facebookPages.pageId, pageId)).limit(1);
+  return result.length > 0 ? result[0] : null;
+}
+
+export async function deleteFacebookPage(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(facebookPages).where(eq(facebookPages.id, id));
+}
+
+// Facebook Interactions queries
+export async function createFacebookInteraction(data: InsertFacebookInteraction) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const result = await db.insert(facebookInteractions).values(data);
+  return result;
+}
+
+export async function getFacebookInteractionsByPage(pageId: string) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return await db.select().from(facebookInteractions).where(eq(facebookInteractions.pageId, pageId));
+}
+
+export async function updateFacebookInteractionAsReplied(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.update(facebookInteractions).set({ isReplied: 1 }).where(eq(facebookInteractions.id, id));
+}
 

@@ -11,6 +11,7 @@ import AgentDetail from "./pages/AgentDetail";
 import AgentSettings from "./pages/AgentSettings";
 import KnowledgeBase from "./pages/KnowledgeBase";
 import ConversationHistory from "./pages/ConversationHistory";
+import FacebookPages from "./pages/FacebookPages";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/agents/:id/settings" component={AgentSettings} />
       <Route path="/agents/:id/knowledge" component={KnowledgeBase} />
       <Route path="/agents/:id/history" component={ConversationHistory} />
+      <Route path="/agents/:id/facebook" component={FacebookPages} />
       <Route path="/agents/:id" component={AgentDetail} />
       <Route path="/404" component={NotFound} />
       {/* Final fallback route */}

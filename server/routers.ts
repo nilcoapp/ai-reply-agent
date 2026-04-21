@@ -6,6 +6,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import * as db from "./db";
 import { generateAgentReply } from "./_core/agentLLM";
+import { facebookRouter } from "./routers/facebook";
 
 export const appRouter = router({
   system: systemRouter,
@@ -218,6 +219,9 @@ export const appRouter = router({
         }
       }),
   }),
+  
+  // Facebook integration
+  facebook: facebookRouter,
 });
 
 export type AppRouter = typeof appRouter;
