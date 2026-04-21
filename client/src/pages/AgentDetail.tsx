@@ -110,12 +110,24 @@ export default function AgentDetail() {
               <h1 className="text-3xl font-bold">{agent.name}</h1>
               <p className="text-muted-foreground mt-2">{agent.description}</p>
             </div>
-            <Link href={`/agents/${agent.id}/settings`}>
-              <Button variant="outline" className="gap-2">
-                <Settings className="w-4 h-4" />
-                الإعدادات
-              </Button>
-            </Link>
+            <div className="flex gap-2">
+              <Link href={`/agents/${agent.id}/history`}>
+                <Button variant="outline" className="gap-2">
+                  سجل المحادثات
+                </Button>
+              </Link>
+              <Link href={`/agents/${agent.id}/knowledge`}>
+                <Button variant="outline" className="gap-2">
+                  قاعدة المعرفة
+                </Button>
+              </Link>
+              <Link href={`/agents/${agent.id}/settings`}>
+                <Button variant="outline" className="gap-2">
+                  <Settings className="w-4 h-4" />
+                  الإعدادات
+                </Button>
+              </Link>
+            </div>
           </div>
         </div>
       </div>
