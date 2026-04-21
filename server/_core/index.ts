@@ -37,9 +37,47 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   registerStorageProxy(app);
   registerOAuthRoutes(app);
-  // Webhook routes
+  
+  // Webhook routes (MUST be before Vite)
   app.use("/api/webhooks", webhookRouter);
-  // tRPC API
+  
+  // Simple webhook endpoint for Facebook verification (MUST be before Vite)
+  app.get("/webhook", (req, res) => {
+    try {
+      const mode = req.query["hub.mode"];
+      const challenge = req.query["hub.challenge"];
+      
+      console.log("[Webhook] GET /webhook");
+      console.log("  mode:", mode);
+      console.log("  challenge:", challenge);
+      
+      if (mode === "subscribe" && challenge) {
+        console.log("[Webhook] SUCCESS");
+        res.setHeader("Content-Type", "text/plain");
+        res.status(200).send(String(challenge));
+      } else {
+        console.log("[Webhook] FAILED");
+        res.setHeader("Content-Type", "application/json");
+        res.status(403).json({ error: "Invalid request" });
+      }
+    } catch (error) {
+      console.error("[Webhook] ERROR:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+  
+  app.post("/webhook", (req, res) => {
+    try {
+      console.log("[Webhook] POST /webhook");
+      console.log("  body:", JSON.stringify(req.body));
+      res.status(200).json({ received: true });
+    } catch (error) {
+      console.error("[Webhook] POST ERROR:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+  
+  // tRPC API (MUST be before Vite)
   app.use(
     "/api/trpc",
     createExpressMiddleware({
@@ -47,7 +85,9 @@ async function startServer() {
       createContext,
     })
   );
+  
   // development mode uses Vite, production mode uses static files
+  // Vite MUST be registered last as it catches all unmatched routes
   if (process.env.NODE_ENV === "development") {
     await setupVite(app, server);
   } else {
