@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, InsertAgent, InsertKnowledgeItem, InsertConversation, InsertMessage, agents, knowledgeBase, conversations, messages } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,110 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// Agent queries
+export async function createAgent(userId: number, data: InsertAgent) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(agents).values({ ...data, userId });
+  return result;
+}
+
+export async function getAgentById(agentId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.select().from(agents).where(eq(agents.id, agentId)).limit(1);
+  return result[0];
+}
+
+export async function getUserAgents(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db.select().from(agents).where(eq(agents.userId, userId));
+}
+
+export async function updateAgent(agentId: number, data: Partial<InsertAgent>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db.update(agents).set(data).where(eq(agents.id, agentId));
+}
+
+export async function deleteAgent(agentId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db.delete(agents).where(eq(agents.id, agentId));
+}
+
+// Knowledge base queries
+export async function addKnowledgeItem(data: InsertKnowledgeItem) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db.insert(knowledgeBase).values(data);
+}
+
+export async function getAgentKnowledge(agentId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db.select().from(knowledgeBase).where(eq(knowledgeBase.agentId, agentId));
+}
+
+export async function deleteKnowledgeItem(itemId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db.delete(knowledgeBase).where(eq(knowledgeBase.id, itemId));
+}
+
+// Conversation queries
+export async function createConversation(data: InsertConversation) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.insert(conversations).values(data);
+  return result;
+}
+
+export async function getConversation(conversationId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  const result = await db.select().from(conversations).where(eq(conversations.id, conversationId)).limit(1);
+  return result[0];
+}
+
+export async function getAgentConversations(agentId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db.select().from(conversations).where(eq(conversations.agentId, agentId));
+}
+
+export async function updateConversation(conversationId: number, data: Partial<InsertConversation>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db.update(conversations).set(data).where(eq(conversations.id, conversationId));
+}
+
+// Message queries
+export async function addMessage(data: InsertMessage) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db.insert(messages).values(data);
+}
+
+export async function getConversationMessages(conversationId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  return db.select().from(messages).where(eq(messages.conversationId, conversationId));
+}
+
+
