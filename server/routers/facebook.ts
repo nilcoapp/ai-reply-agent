@@ -10,6 +10,7 @@ import {
   createFacebookInteraction,
   getAgentById,
 } from "../db";
+import * as facebookOAuth from "../_core/facebookOAuth";
 
 export const facebookRouter = router({
   // Connect a Facebook page to an agent
@@ -97,6 +98,74 @@ export const facebookRouter = router({
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",
           message: "فشل تحديث الحالة",
+        });
+      }
+    }),
+
+  // Get Facebook OAuth authorization URL
+  getAuthUrl: protectedProcedure
+    .input(
+      z.object({
+        redirectUri: z.string().url(),
+      })
+    )
+    .query(({ input }) => {
+      const appId = process.env.FACEBOOK_APP_ID;
+      if (!appId) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Facebook App ID not configured",
+        });
+      }
+
+      const authUrl = facebookOAuth.getFacebookAuthUrl(input.redirectUri, appId);
+      return { authUrl };
+    }),
+
+  // Handle OAuth callback and get pages
+  handleOAuthCallback: protectedProcedure
+    .input(
+      z.object({
+        code: z.string(),
+        redirectUri: z.string().url(),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const appId = process.env.FACEBOOK_APP_ID;
+      const appSecret = process.env.FACEBOOK_APP_SECRET;
+
+      if (!appId || !appSecret) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Facebook credentials not configured",
+        });
+      }
+
+      try {
+        // Exchange code for access token
+        const { accessToken } = await facebookOAuth.exchangeCodeForToken(
+          input.code,
+          input.redirectUri,
+          appId,
+          appSecret
+        );
+
+        // Get user's pages
+        const pages = await facebookOAuth.getUserPages(accessToken);
+
+        return {
+          success: true,
+          pages: pages.map((page: any) => ({
+            id: page.id,
+            name: page.name,
+            accessToken: page.access_token,
+            picture: page.picture?.data?.url,
+          })),
+        };
+      } catch (error: any) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: error.message,
         });
       }
     }),

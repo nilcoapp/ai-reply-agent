@@ -94,13 +94,20 @@ export default function FacebookPages() {
               <h1 className="text-3xl font-bold">صفحات فيسبوك - {agent.name}</h1>
               <p className="text-muted-foreground mt-2">إدارة صفحات فيسبوك المربوطة بالوكيل</p>
             </div>
-            <Dialog open={isOpen} onOpenChange={setIsOpen}>
-              <DialogTrigger asChild>
-                <Button className="gap-2">
-                  <Plus className="w-4 h-4" />
-                  ربط صفحة جديدة
+            <div className="flex gap-2">
+              <Link href={`/agents/${agentId}/facebook/oauth`}>
+                <Button className="gap-2 bg-blue-600 hover:bg-blue-700">
+                  <Facebook className="w-4 h-4" />
+                  ربط مع فيسبوك
                 </Button>
-              </DialogTrigger>
+              </Link>
+              <Dialog open={isOpen} onOpenChange={setIsOpen}>
+                <DialogTrigger asChild>
+                  <Button variant="outline" className="gap-2">
+                    <Plus className="w-4 h-4" />
+                    إضافة يدوياً
+                  </Button>
+                </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>ربط صفحة فيسبوك</DialogTitle>
@@ -149,8 +156,9 @@ export default function FacebookPages() {
                   </Button>
                 </form>
               </DialogContent>
-            </Dialog>
-          </div>
+              </Dialog>
+            </div>
+            </div>
         </div>
       </div>
 
